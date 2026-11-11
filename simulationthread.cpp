@@ -1,4 +1,5 @@
 #include "simulationthread.h"
+#include "widget.h"
 #include <QElapsedTimer>
 
 SimulationThread::SimulationThread(int lenX, int lenY, int threads, int steps,
@@ -8,12 +9,15 @@ SimulationThread::SimulationThread(int lenX, int lenY, int threads, int steps,
     F(F), k(k), Dv(Dv), Du(Du), h(h), dt(dt), elapsedTime(0) {}
 
 void SimulationThread::run() {
+
+    KernelProcessModel model(lenX, lenY, numThreads, steps, F, k, Dv, Du, h, dt, qobject_cast<Widget*>(this->parent()));
+
     // Высокоточный таймер Qt для замера производительности (бенчмаркинга)
     QElapsedTimer timer;
     timer.start();
 
     // Запускаем ваше готовое параллельное Си-ядро расчетов на pthreads/std::thread
-    KernelProcessModel model(lenX, lenY, numThreads, steps, F, k, Dv, Du, h, dt);
+    model.ParallelProcess(lenX, lenY);
 
     // Фиксируем время выполнения в секундах
     elapsedTime = timer.nsecsElapsed() / 1e9;

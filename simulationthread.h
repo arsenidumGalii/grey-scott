@@ -5,6 +5,7 @@
 #include <vector>
 #include "kernelprocessmodel.h"
 
+class Widget;
 class SimulationThread : public QThread {
     Q_OBJECT
 public:

@@ -15,19 +15,20 @@ class Widget : public QWidget {
 public:
     Widget(QWidget *parent = nullptr);
     ~Widget();
+    void renderMatrixToLabel(const std::vector<double>& matrixV);
 
 private slots:
     void onStartButtonClicked();       // Слот нажатия на кнопку "Старт"
     void onSimulationFinished();       // Слот обработки окончания расчетов
     void onPresetChanged(int index);   // Слот быстрого переключения пресетов (Лабиринт/Коралл/Пятна)
-
+    void onHSpinBoxChanged(double valueH); // Слот обработки изменения значения h
 private:
     void updateUIPresets(double fVal, double kVal);
-    void renderMatrixToLabel(const std::vector<double>& matrixV);
+    double calculateMaxLimitDTValue(double valueH);
 
     // Элементы интерфейса
     QComboBox *presetCombo;
-    QDoubleSpinBox *sbF, *sbK;
+    QDoubleSpinBox *sbF, *sbK, *sbH, *sbDT;
     QSpinBox *sbThreads, *sbSteps;
     QPushButton *startBtn;
     QLabel *imageLabel;

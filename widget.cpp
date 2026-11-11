@@ -1,4 +1,5 @@
 #include "widget.h"
+#include <cmath>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
@@ -21,12 +22,18 @@ Widget::Widget(QWidget *parent) : QWidget(parent), workerThread(nullptr) {
     QFormLayout *formLayout = new QFormLayout();
     sbF = new QDoubleSpinBox(); sbF->setRange(0.0, 0.1); sbF->setDecimals(4); sbF->setSingleStep(0.001);
     sbK = new QDoubleSpinBox(); sbK->setRange(0.0, 0.1); sbK->setDecimals(4); sbK->setSingleStep(0.001);
+    sbH = new QDoubleSpinBox(); sbH->setRange(0.5, 2.0); sbH->setDecimals(1); sbH->setSingleStep(0.1); sbH->setValue(1.0);
+    sbDT = new QDoubleSpinBox(); sbDT->setRange(0.1, calculateMaxLimitDTValue(1.0)); sbDT->setDecimals(1); sbDT->setSingleStep(0.1); sbDT->setValue(1.0);
     sbThreads = new QSpinBox(); sbThreads->setRange(1, 16); sbThreads->setValue(4);
+    sbThreads->setValue(4);
     sbSteps = new QSpinBox(); sbSteps->setRange(1000, 100000); sbSteps->setValue(20000); sbSteps->setSingleStep(5000);
+
 
     formLayout->addRow("Параметр F:", sbF);
     formLayout->addRow("Параметр k:", sbK);
-    formLayout->addRow("Количество потоков:", sbThreads);
+    formLayout->addRow("Параметр h", sbH);
+    formLayout->addRow("Параметр dt", sbDT);
+    //formLayout->addRow("Количество потоков:", sbThreads);
     formLayout->addRow("Шагов по времени:", sbSteps);
     controlLayout->addLayout(formLayout);
 
@@ -56,6 +63,7 @@ Widget::Widget(QWidget *parent) : QWidget(parent), workerThread(nullptr) {
 
     // Связывание сигналов и слотов элементов GUI
     connect(presetCombo, SIGNAL(currentIndexChanged(int)), this, SLOT(onPresetChanged(int)));
+    connect(sbH, SIGNAL(valueChanged(double)), this, SLOT(onHSpinBoxChanged(double)));
     connect(startBtn, &QPushButton::clicked, this, &Widget::onStartButtonClicked);
 }
 
@@ -64,6 +72,14 @@ Widget::~Widget() {
         workerThread->quit();
         workerThread->wait();
     }
+}
+
+void Widget::onHSpinBoxChanged(double valueH){
+    sbDT->setRange(0.1, calculateMaxLimitDTValue(valueH));
+}
+
+double Widget::calculateMaxLimitDTValue(double valueH){
+    return std::floor(std::pow(valueH, 2.0) * 1.5625 * 10) / 10;
 }
 
 void Widget::onPresetChanged(int index) {
@@ -85,7 +101,7 @@ void Widget::onStartButtonClicked() {
 
     // Создаем и запускаем фоновый рабочий поток расчетов
     workerThread = new SimulationThread(GRID_SIZE, GRID_SIZE, sbThreads->value(), sbSteps->value(),
-                                        sbF->value(), sbK->value(), 0.08, 0.16, 1.0, 1.0, this);
+                                        sbF->value(), sbK->value(), 0.08, 0.16, sbH->value(), sbDT->value(), this);
 
     connect(workerThread, &SimulationThread::simulationFinished, this, &Widget::onSimulationFinished);
     workerThread->start(); // Запуск метода run() в SimulationThread

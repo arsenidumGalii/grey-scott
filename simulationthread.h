@@ -12,23 +12,25 @@ public:
     SimulationThread(int lenX, int lenY, int threads, int steps,
                      double F, double k, double Dv, double Du, double h, double dt,
                      QObject *parent = nullptr);
-
-    // Геттеры, чтобы главное окно могло забрать результаты после завершения расчетов
     const std::vector<double>& getResultV() const { return resultV; }
     double getElapsedTime() const { return elapsedTime; }
-
+    void stopSimulation() {
+        if (currentModel) {
+            currentModel->stop();
+        }
+    }
 signals:
-    // Сигнал, который поток отправит в главное окно, когда полностью завершит расчет
     void simulationFinished();
 
 protected:
-    void run() override; // Точка входа в рабочий поток
+    void run() override;
 
 private:
     int lenX, lenY, numThreads, steps;
     double F, k, Dv, Du, h, dt;
     std::vector<double> resultV;
     double elapsedTime;
+    KernelProcessModel *currentModel = nullptr;
 };
 
 #endif // SIMULATIONTHREAD_H
